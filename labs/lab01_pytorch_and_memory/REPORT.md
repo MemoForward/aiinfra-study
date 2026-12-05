@@ -9,7 +9,7 @@
 
 ### 1.1 运行结果记录
 - 首个 batch tensor 形状：
-  - `input_ids.shape`: [8]
+  - `input_ids.shape`: [8, 76] // input_ids 是 sentence 里面每一个 token 的 id，所以 == len(sentence) + bert 的特殊字符。
   - `attention_mask.shape`: [8, 76]  
   - `logits.shape`: [8, 2]
 - 正常训练（3 epochs，`micro_batch_size=8`, `accum_steps=4`）：
@@ -37,7 +37,7 @@
 ### 1.2 思考题
 **Q1：为什么梯度累加时必须把 `loss` 除以 `accum_steps`？如果不除，等价于改变了什么？**
 > 你的回答：
-因为 loss 要每 4 个 batch 才会更新一次，每个 batch 的 loss pytorch 只会除以这个 batch 的值，所以要再除以 4。如果不除，等价于改了 learning_rate, 将原先的 learning_rate * 4 了。
+因为 loss 要每 4 个 batch 才会更新一次，每个 batch 的 loss pytorch 只会除以这个 batch 的值，所以要再除以 4。如果不除，等价于改了 learning_rate。不同优化器的算法，影响的比重不同，但是一定会影响到梯度的优化策略。
 ---
 
 ## Part 2：Qwen2.5 显存解剖（Colab GPU）
