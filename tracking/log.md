@@ -21,7 +21,10 @@
 
 ### 下一步待办（Week 1）
 - [x] 随堂显存公式复核通过（14B BF16 ≈ 26.1 GiB；INT4 ≈ 6.5 GiB，已掌握精确换算）。
-- [ ] 发布并完成 **Lab 01**（`labs/lab01_pytorch_and_memory/ASSIGNMENT.md`）：
-  - Part 1：DistilBERT + MRPC 裸 PyTorch 训练循环 + 梯度累加 + `--no-zero-grad` 反例实验。
-  - Part 2：80GB A100 上解剖 `Qwen2.5-7B-Instruct` 权重、Activations、KV Cache（含 GQA 手算对齐）及全参 AdamW OOM 复现。
-  - 提交代码 + 填写 `labs/lab01_pytorch_and_memory/REPORT.md` 供 Review。
+- [ ] 完成 **Lab 01**（`labs/lab01_pytorch_and_memory/ASSIGNMENT.md`）：
+  - [x] **Part 1 提交与初审完成（2026-12-05 22:11）**：
+    - 产出：`labs/lab01_pytorch_and_memory/part1_train_loop.ipynb` + `REPORT.md`（Colab → GitHub 闭环已跑通！）。
+    - 结果：DistilBERT + MRPC 3 epochs 收敛，val_acc 达 **84.56%**；成功实现动态 padding、`loss / accum_steps`、`zero_grad(set_to_none=True)` 及末尾余数处理。
+    - Review 发现的工程问题（已指出）：(1) `num_training_steps` 未除以 `accum_steps`（1377 vs 实际 345 步）；(2) `no_zero_grad=True` 复用了已训完的 `model` 且 `break` 时多触发了一次 step；(3) 验证循环用了 `no_grad()` 而非 `inference_mode()` 且 `eval_data_batch` 设了 `shuffle=True`；(4) `REPORT.md` 中 `input_ids.shape` 误写为 `[8]`（实为 `labels.shape`）。
+    - **待完成验收追问（2 题）**：答完 2 道面试级追问后正式通过 Part 1，进入 Part 2。
+  - [ ] **Part 2**：Colab GPU 上解剖 `Qwen2.5-3B / 7B` 权重、Activations、KV Cache（含 GQA 手算对齐）及全参 AdamW OOM 复现。
