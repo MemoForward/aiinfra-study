@@ -1,7 +1,7 @@
 # Lab 01 实验报告
 
 > 完成日期：YYYY-MM-DD
-> 运行环境：Part 1（Mac CPU/MPS 或 A100）｜ Part 2（80GB A100）
+> 运行环境：Part 1（如 Colab T4 / Mac）｜ Part 2（如 Colab L4 + Qwen2.5-3B 或 Colab A100 + Qwen2.5-7B）
 
 ---
 
@@ -26,11 +26,14 @@
 
 ---
 
-## Part 2：Qwen2.5-7B-Instruct 显存解剖（80GB A100）
+## Part 2：Qwen2.5 显存解剖（Colab GPU）
+
+- 所选 GPU 与显存规格：
+- 所选模型与精度（`fp16` / `bf16`）：
 
 ### 2.1 探针 A：权重基线
 - 精确参数量 `numel`：
-- 理论 BF16 显存（GiB）：
+- 理论 FP16/BF16 显存（GiB）：
 - 实测 `allocated` / `reserved`（GiB）：
 - 差异原因分析：
 
@@ -59,7 +62,7 @@
 - 手算公式与 `batch=16, seq=1280` 理论 KV Cache 大小（GiB）：
 > 你的推导：
 
-### 2.4 探针 D（选做）：7B 全参 AdamW OOM 复现
+### 2.4 探针 D（选做）：全参 AdamW OOM 复现
 - 在哪一行触发的 OOM（`forward` / `backward` / `optimizer.step`）？为什么是这一步？
 - 报错日志摘录：
   ```text
