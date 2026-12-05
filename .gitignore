@@ -1,0 +1,30 @@
+# Python / PyTorch / Jupyter
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.ipynb_checkpoints/
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.gguf
+wandb/
+mlruns/
+
+# Profiling traces (large binary files)
+*.nsys-rep
+*.sqlite
+*.qdrep
+*.json.gz
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Go
+*.exe
+*.out
