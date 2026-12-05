@@ -1,7 +1,7 @@
 # Lab 01 实验报告
 
-> 完成日期：YYYY-MM-DD
-> 运行环境：Part 1（如 Colab T4 / Mac）｜ Part 2（如 Colab L4 + Qwen2.5-3B 或 Colab A100 + Qwen2.5-7B）
+> 完成日期：Part 1 2026/12/05
+> 运行环境：Part 1（如 Colab A100）｜ Part 2（如 Colab L4 + Qwen2.5-3B 或 Colab A100 + Qwen2.5-7B）
 
 ---
 
@@ -9,21 +9,35 @@
 
 ### 1.1 运行结果记录
 - 首个 batch tensor 形状：
-  - `input_ids.shape`:
-  - `attention_mask.shape`:
-  - `logits.shape`:
+  - `input_ids.shape`: [8]
+  - `attention_mask.shape`: [8, 76]  
+  - `logits.shape`: [8, 2]
 - 正常训练（3 epochs，`micro_batch_size=8`, `accum_steps=4`）：
-  - Epoch 1: train_loss = ?, val_acc = ?
-  - Epoch 2: train_loss = ?, val_acc = ?
-  - Epoch 3: train_loss = ?, val_acc = ?
+  - Epoch 1: train_loss = 0.6301, val_acc = 0.7034
+  - Epoch 2: train_loss = 0.4295, val_acc = 0.8456
+  - Epoch 3: train_loss = 0.2349, val_acc = 0.8309
 - `--no-zero-grad` 对照实验现象（贴 5–10 行关键日志）：
   ```text
+  # --no-zero-grad false
+  epoch 0 batch 15
+  step 16 | loss 0.4312 | total_grad_norm 0.8122
+  step 17 | loss 0.2895 | total_grad_norm 1.3365
+  step 18 | loss 0.2700 | total_grad_norm 1.8432
+  step 19 | loss 0.2980 | total_grad_norm 3.3344
+  # --no-zero-grad true
+  epoch 0 batch 15
+  step 16 | loss 0.0058 | total_grad_norm 9.9031
+  step 17 | loss 0.0275 | total_grad_norm 9.8635
+  step 18 | loss 0.0106 | total_grad_norm 9.7726
+  step 19 | loss 0.0173 | total_grad_norm 9.7909
+
+  Grad 随着训练线性增加了
   ```
 
 ### 1.2 思考题
 **Q1：为什么梯度累加时必须把 `loss` 除以 `accum_steps`？如果不除，等价于改变了什么？**
 > 你的回答：
-
+因为 loss 要每 4 个 batch 才会更新一次，每个 batch 的 loss pytorch 只会除以这个 batch 的值，所以要再除以 4。如果不除，等价于改了 learning_rate, 将原先的 learning_rate * 4 了。
 ---
 
 ## Part 2：Qwen2.5 显存解剖（Colab GPU）
