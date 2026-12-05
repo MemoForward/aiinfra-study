@@ -22,9 +22,9 @@
 ### 下一步待办（Week 1）
 - [x] 随堂显存公式复核通过（14B BF16 ≈ 26.1 GiB；INT4 ≈ 6.5 GiB，已掌握精确换算）。
 - [ ] 完成 **Lab 01**（`labs/lab01_pytorch_and_memory/ASSIGNMENT.md`）：
-  - [x] **Part 1 提交与初审完成（2026-12-05 22:11）**：
-    - 产出：`labs/lab01_pytorch_and_memory/part1_train_loop.ipynb` + `REPORT.md`（Colab → GitHub 闭环已跑通！）。
-    - 结果：DistilBERT + MRPC 3 epochs 收敛，val_acc 达 **84.56%**；成功实现动态 padding、`loss / accum_steps`、`zero_grad(set_to_none=True)` 及末尾余数处理。
-    - Review 发现的工程问题（已指出）：(1) `num_training_steps` 未除以 `accum_steps`（1377 vs 实际 345 步）；(2) `no_zero_grad=True` 复用了已训完的 `model` 且 `break` 时多触发了一次 step；(3) 验证循环用了 `no_grad()` 而非 `inference_mode()` 且 `eval_data_batch` 设了 `shuffle=True`；(4) `REPORT.md` 中 `input_ids.shape` 误写为 `[8]`（实为 `labels.shape`）。
-    - **待完成验收追问（2 题）**：答完 2 道面试级追问后正式通过 Part 1，进入 Part 2。
-  - [ ] **Part 2**：Colab GPU 上解剖 `Qwen2.5-3B / 7B` 权重、Activations、KV Cache（含 GQA 手算对齐）及全参 AdamW OOM 复现。
+  - [x] **Part 1 验收通过（2026-12-05 22:54）**：
+    - 产出：`labs/lab01_pytorch_and_memory/part1_train_loop.ipynb` + `REPORT.md`（Colab → GitHub 闭环已跑通）。
+    - 复审修复结果：学员主动修复 `num_training_steps = 345`、`shuffle=False`、`with torch.inference_mode():` 及 `REPORT.md` 维度笔误后重跑，效果立竿见影——Epoch 1 val_acc 从 70.34% 跃升至 **81.86%**，Epoch 3 单调收敛至 **85.54%**（原 83.09%）。
+    - 复审补充两个高阶工程知识点：(1) Cell 11 重建 `model` 但函数默认参数 `optimizer` 仍绑定旧模型参数（导致新模型权重未更新）；(2) `.item()` 导致性能杀手的本质是**打断 CPU-GPU 异步流水线产生同步气泡**，而非 4 字节标量占 PCIe 带宽（工业标准做法：GPU 侧 `loss.detach()` 累加，周期性 `.item()`）。
+    - 验收追问（2/2）已回答并完成纠偏，**Part 1 正式 PASS**！
+  - [ ] **Part 2（进行中）**：Colab GPU 上解剖 `Qwen2.5-3B / 7B` 权重、Activations、KV Cache（含 GQA 手算对齐）及全参 AdamW OOM 复现。
