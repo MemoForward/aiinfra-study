@@ -27,4 +27,16 @@
     - 复审修复结果：学员主动修复 `num_training_steps = 345`、`shuffle=False`、`with torch.inference_mode():` 及 `REPORT.md` 维度笔误后重跑，效果立竿见影——Epoch 1 val_acc 从 70.34% 跃升至 **81.86%**，Epoch 3 单调收敛至 **85.54%**（原 83.09%）。
     - 复审补充两个高阶工程知识点：(1) Cell 11 重建 `model` 但函数默认参数 `optimizer` 仍绑定旧模型参数（导致新模型权重未更新）；(2) `.item()` 导致性能杀手的本质是**打断 CPU-GPU 异步流水线产生同步气泡**，而非 4 字节标量占 PCIe 带宽（工业标准做法：GPU 侧 `loss.detach()` 累加，周期性 `.item()`）。
     - 验收追问（2/2）已回答并完成纠偏，**Part 1 正式 PASS**！
-  - [ ] **Part 2（进行中）**：Colab GPU 上解剖 `Qwen2.5-3B / 7B` 权重、Activations、KV Cache（含 GQA 手算对齐）及全参 AdamW OOM 复现。
+  - [ ] **Part 2（顺延一周，待完成）**：Colab GPU 上解剖 `Qwen2.5-3B / 7B` 权重、Activations、KV Cache（含 GQA 手算对齐）及全参 AdamW OOM 复现。
+
+---
+
+## 2026-12-13（Week 2 节奏调整：QKV 概念打通 + 带薪支线 K8s Operator 强化周）
+
+### 近期进展
+- 完成 3Blue1Brown Transformer / Attention 核心视频，通过问答厘清了 **静态权重矩阵（`W_Q / W_K / W_V`）vs 请求级动态张量（`Q / K / V`）** 以及 **为什么只取最后向量预测却仍需全序列多层 KV Cache**。
+- 近期工作较忙，Lab 01 Part 2 尚未实操；因工作需要，下周（2026-12-14 ~ 12-20）计划集中学习 **K8s Operator**。
+
+### 导师策略校准
+- **不是偏离路线，而是“带薪提前预习阶段⑤”**：目标岗位是 **AI 推理平台 & 推理引擎系统研发**，K8s Operator（`controller-runtime` / `kubebuilder` / Reconcile Loop）正是推理平台控制面（如 KServe / AIBrix / LWS）的核心底盘，顺手还能拉升 Go 工程手感。
+- **本周安排（12-14 ~ 12-20）**：安心主攻工作 + K8s Operator，重点吃透 `Informer/WorkQueue/Reconcile`、Spec/Status 分离、Finalizer/OwnerReference、幂等与 `RequeueAfter`；完成后回来做一次简短复盘归档，下周无缝切回 **Lab 01 Part 2**。
