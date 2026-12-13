@@ -39,4 +39,6 @@
 
 ### 导师策略校准
 - **不是偏离路线，而是“带薪提前预习阶段⑤”**：目标岗位是 **AI 推理平台 & 推理引擎系统研发**，K8s Operator（`controller-runtime` / `kubebuilder` / Reconcile Loop）正是推理平台控制面（如 KServe / AIBrix / LWS）的核心底盘，顺手还能拉升 Go 工程手感。
+- **战略主线升级（v1.2 — 23:11 更新）**：结合学员在阿里上班、内部全面 All in **SGLang** 的现实情况，正式将阶段③④⑤的推理引擎主线由 vLLM 升级为 **SGLang 深度主攻（RadixAttention / 零开销异步调度 / SGLang 源码精读 & 手搓 RadixCache / `sgl-router` Cache-Aware 路由 / SGLang 开源 PR）+ vLLM V1 横向对比**。
+- **合规原则重申**：个人 GitHub 仓库与学习笔记严格只基于公开开源 `sgl-project/sglang` 和公开模型，绝不混入任何公司内部代码、架构或压测数据。
 - **本周安排（12-14 ~ 12-20）**：安心主攻工作 + K8s Operator，重点吃透 `Informer/WorkQueue/Reconcile`、Spec/Status 分离、Finalizer/OwnerReference、幂等与 `RequeueAfter`；完成后回来做一次简短复盘归档，下周无缝切回 **Lab 01 Part 2**。
